@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tickethamster — Admin</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config={darkMode:"class",theme:{extend:{
+                    colors:{
+                        "primary":"#005bbf","secondary":"#0061a4","secondary-container":"#33a0fd",
+                        "on-primary":"#ffffff","background":"#f8fafc","surface":"#ffffff",
+                        "surface-container-lowest":"#ffffff","surface-container-low":"#f1f5f9",
+                        "surface-container":"#e2e8f0","on-surface":"#0f172a","on-surface-variant":"#475569",
+                        "outline":"#94a3b8","outline-variant":"#e2e8f0",
+                    },
+                    fontFamily:{"sans":["Inter","system-ui","sans-serif"]}
+                }}}
+    </script>
+    <style>
+        *{font-family:'Inter',system-ui,sans-serif}
+        .premium-gradient{background:#005bbf;}
+        .tab-active   { background:#005bbf; color:#fff; }
+        .tab-inactive { background:#f1f5f9; color:#475569; }
+        .tab-inactive:hover { background:#e2e8f0; }
+        .toast { transition: opacity .3s, transform .3s; }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+
+<!-- Sidebar + layout -->
+<div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-64 flex-shrink-0 bg-slate-900 flex flex-col">
+        <div class="px-6 py-6 border-b border-slate-700">
+            <p class="text-white text-xl font-black italic tracking-tighter">Tickethamster</p>
+            <p class="text-slate-400 text-xs mt-0.5 font-semibold uppercase tracking-widest">Panel Admin</p>
+        </div>
+
+        <nav class="flex-grow px-4 py-6 space-y-1">
+            <button onclick="setTab('eventos')" id="nav-eventos"
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer tab-active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4 flex-shrink-0">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                Gestión de Eventos
+            </button>
+            <button onclick="setTab('precios')" id="nav-precios"
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer tab-inactive">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4 flex-shrink-0">
+                    <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                Precios de Zonas
+            </button>
+            <button onclick="setTab('reportes')" id="nav-reportes"
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer tab-inactive">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4 flex-shrink-0">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+                </svg>
+                Reportes de Ventas
+            </button>
+        </nav>
+
+        <div class="px-4 pb-6 border-t border-slate-700 pt-4">
+            <div class="flex items-center gap-3 mb-4 px-2">
+                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-black text-sm" id="admin-avatar">A</div>
+                <div>
+                    <p class="text-white text-sm font-bold" id="admin-nombre">Admin</p>
+                    <p class="text-slate-400 text-xs">Administrador</p>
+                </div>
+            </div>
+            <button onclick="cerrarSesion()"
+                    class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 font-bold text-sm transition-all cursor-pointer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Cerrar sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-grow overflow-auto bg-background p-8">
+
+        <!-- ══════════════════ TAB: EVENTOS ══════════════════ -->
+        <div id="tab-eventos">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-black text-on-surface">Gestión de Eventos</h2>
+                    <p class="text-on-surface-variant text-sm mt-1">Crea, edita o elimina eventos del sistema.</p>
+                </div>
+                <button onclick="abrirModalEvento(null)"
+                        class="premium-gradient text-white font-bold px-6 py-3 rounded-full text-sm shadow hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer flex items-center gap-2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="w-4 h-4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Nuevo Evento
+                </button>
+            </div>
+            <div id="tabla-eventos" class="bg-surface rounded-2xl shadow-sm border border-outline-variant overflow-hidden">
+                <p class="text-center text-on-surface-variant py-10">Cargando eventos…</p>
+            </div>
+        </div>
+
+        <!-- ══════════════════ TAB: PRECIOS ══════════════════ -->
+        <div id="tab-precios" class="hidden">
+            <div class="mb-8">
+                <h2 class="text-2xl font-black text-on-surface">Precios de Zonas</h2>
+                <p class="text-on-surface-variant text-sm mt-1">Los cambios aplican de inmediato para nuevas ventas.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <div class="bg-surface rounded-2xl p-7 border-2 border-blue-200 shadow-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-3 h-3 rounded-full bg-blue-600"></div>
+                        <span class="font-black uppercase tracking-widest text-sm text-blue-800">VIP</span>
+                        <span class="text-xs text-slate-400 ml-1">Filas A–B</span>
+                    </div>
+                    <p class="text-xs text-on-surface-variant mb-2 font-semibold">Precio por asiento (MXN)</p>
+                    <div class="flex gap-2 items-center">
+                        <span class="text-2xl font-black text-slate-400">$</span>
+                        <input id="precio-VIP" type="number" min="1" step="1" value="500"
+                               class="flex-grow text-3xl font-black text-blue-900 bg-blue-50 border-2 border-blue-200 focus:border-blue-500 rounded-xl px-3 py-2 w-full transition-colors"/>
+                    </div>
+                    <button onclick="guardarPrecio('VIP')"
+                            class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-full text-sm transition-colors cursor-pointer active:scale-95">
+                        Guardar precio VIP
+                    </button>
+                </div>
+
+                <div class="bg-surface rounded-2xl p-7 border-2 border-blue-200 shadow-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-3 h-3 rounded-full bg-blue-600"></div>
+                        <span class="font-black uppercase tracking-widest text-sm text-blue-800">Preferencial</span>
+                        <span class="text-xs text-slate-400 ml-1">Filas C–E</span>
+                    </div>
+                    <p class="text-xs text-on-surface-variant mb-2 font-semibold">Precio por asiento (MXN)</p>
+                    <div class="flex gap-2 items-center">
+                        <span class="text-2xl font-black text-slate-400">$</span>
+                        <input id="precio-PREFERENCIAL" type="number" min="1" step="1" value="250"
+                               class="flex-grow text-3xl font-black text-blue-900 bg-blue-50 border-2 border-blue-200 focus:border-blue-500 rounded-xl px-3 py-2 w-full transition-colors"/>
+                    </div>
+                    <button onclick="guardarPrecio('PREFERENCIAL')"
+                            class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-full text-sm transition-colors cursor-pointer active:scale-95">
+                        Guardar precio Preferencial
+                    </button>
+                </div>
+
+                <div class="bg-surface rounded-2xl p-7 border-2 border-blue-200 shadow-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-3 h-3 rounded-full bg-blue-600"></div>
+                        <span class="font-black uppercase tracking-widest text-sm text-blue-800">General</span>
+                        <span class="text-xs text-slate-400 ml-1">Filas F–J</span>
+                    </div>
+                    <p class="text-xs text-on-surface-variant mb-2 font-semibold">Precio por asiento (MXN)</p>
+                    <div class="flex gap-2 items-center">
+                        <span class="text-2xl font-black text-slate-400">$</span>
+                        <input id="precio-GENERAL" type="number" min="1" step="1" value="100"
+                               class="flex-grow text-3xl font-black text-blue-900 bg-blue-50 border-2 border-blue-200 focus:border-blue-500 rounded-xl px-3 py-2 w-full transition-colors"/>
+                    </div>
+                    <button onclick="guardarPrecio('GENERAL')"
+                            class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-full text-sm transition-colors cursor-pointer active:scale-95">
+                        Guardar precio General
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══════════════════ TAB: REPORTES ══════════════════ -->
+        <div id="tab-reportes" class="hidden">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-black text-on-surface">Reportes de Ventas</h2>
+                    <p class="text-on-surface-variant text-sm mt-1">Últimas 50 transacciones registradas.</p>
+                </div>
+                <button onclick="cargarReportes()"
+                        class="flex items-center gap-2 px-5 py-2.5 border-2 border-primary text-primary rounded-full font-bold text-sm hover:bg-primary hover:text-white transition-all cursor-pointer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.07-9.52"/></svg>
+                    Actualizar
+                </button>
+            </div>
+            <div class="bg-surface rounded-2xl shadow-sm border border-outline-variant overflow-hidden">
+                <div id="tabla-reportes">
+                    <p class="text-center text-on-surface-variant py-10">Cargando reportes…</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ══════ Modal Evento ══════ -->
+<div id="modal-evento" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
+        <div class="bg-primary px-8 py-6">
+            <h3 id="modal-titulo" class="text-white text-xl font-black">Nuevo Evento</h3>
+            <p class="text-blue-100 text-sm">Completa los datos del evento</p>
+        </div>
+        <div class="px-8 py-6 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5">ID del Evento</label>
+                    <input id="ev-id" type="text" placeholder="EVT-008"
+                           class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 bg-slate-50 font-medium text-sm transition-colors"/>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5">Fecha</label>
+                    <input id="ev-fecha" type="text" placeholder="Sábado, Nov 10 · 18:00"
+                           class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 bg-slate-50 font-medium text-sm transition-colors"/>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5">Nombre del Evento</label>
+                <input id="ev-nombre" type="text" placeholder="Nombre del evento"
+                       class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 bg-slate-50 font-medium text-sm transition-colors"/>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5">Lugar</label>
+                <input id="ev-lugar" type="text" placeholder="Tickethamster, Ciudad"
+                       class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 bg-slate-50 font-medium text-sm transition-colors"/>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5">URL de Imagen</label>
+                <input id="ev-imagen" type="text" placeholder="https://..."
+                       class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 bg-slate-50 font-medium text-sm transition-colors"/>
+            </div>
+
+            <div id="modal-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm font-medium rounded-xl px-4 py-3"></div>
+
+            <div class="flex gap-3 pt-2">
+                <button onclick="cerrarModalEvento()"
+                        class="flex-1 py-3 border-2 border-slate-200 text-slate-500 rounded-full font-bold hover:bg-slate-50 transition-colors cursor-pointer text-sm">
+                    Cancelar
+                </button>
+                <button id="modal-btn-guardar" onclick="guardarEvento()"
+                        class="flex-1 py-3 bg-primary text-white rounded-full font-bold shadow hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer text-sm">
+                    Guardar Evento
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast notificación -->
+<div id="toast" class="fixed bottom-8 right-8 z-[200] hidden">
+    <div class="flex items-center gap-3 bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl font-bold text-sm">
+        <span id="toast-icon">✓</span>
+        <span id="toast-msg">Guardado</span>
+    </div>
+</div>
+
+<script>
+    let _eventos      = [];
+    let _editandoId   = null;  // null = crear, string = editar
+
+    // ── Init ─────────────────────────────────────────────────
+    function inicializar() {
+        if (!window.javaApp) { setTimeout(inicializar, 150); return; }
+
+        // Nombre del admin en sidebar
+        try {
+            const u = JSON.parse(window.javaApp.getUsuarioActual());
+            document.getElementById('admin-nombre').textContent = u.nombre || 'Admin';
+            document.getElementById('admin-avatar').textContent = (u.nombre || 'A')[0].toUpperCase();
+        } catch(e){}
+
+        // Precios actuales
+        try {
+            const p = JSON.parse(window.javaApp.adminGetPrecios());
+            document.getElementById('precio-VIP').value          = p.VIP;
+            document.getElementById('precio-PREFERENCIAL').value = p.PREFERENCIAL;
+            document.getElementById('precio-GENERAL').value      = p.GENERAL;
+        } catch(e){}
+
+        cargarEventos();
+    }
+
+    // ── Tabs ─────────────────────────────────────────────────
+    function setTab(tab) {
+        ['eventos','precios','reportes'].forEach(t => {
+            document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+            const nav = document.getElementById('nav-' + t);
+            nav.classList.toggle('tab-active',   t === tab);
+            nav.classList.toggle('tab-inactive', t !== tab);
+        });
+        if (tab === 'reportes') cargarReportes();
+    }
+
+    // ── Eventos ───────────────────────────────────────────────
+    function cargarEventos() {
+        if (!window.javaApp) return;
+        _eventos = JSON.parse(window.javaApp.getEventos());
+        renderTablaEventos();
+    }
+
+    function renderTablaEventos() {
+        const cont = document.getElementById('tabla-eventos');
+        if (!_eventos.length) {
+            cont.innerHTML = '<p class="text-center text-on-surface-variant py-10">No hay eventos registrados.</p>';
+            return;
+        }
+        cont.innerHTML = `
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="bg-surface-container-low border-b border-outline-variant">
+        <th class="text-left px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">ID</th>
+        <th class="text-left px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Nombre</th>
+        <th class="text-left px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Fecha</th>
+        <th class="text-left px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Lugar</th>
+        <th class="text-right px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${_eventos.map(e => `
+        <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+          <td class="px-6 py-4 font-mono text-xs text-on-surface-variant font-bold">${e.id}</td>
+          <td class="px-6 py-4 font-bold text-on-surface">${e.nombre}</td>
+          <td class="px-6 py-4 text-on-surface-variant">${e.fecha}</td>
+          <td class="px-6 py-4 text-on-surface-variant">${e.lugar}</td>
+          <td class="px-6 py-4 text-right">
+            <div class="flex gap-2 justify-end">
+              <button data-id="${e.id}" data-action="editar"
+                class="px-4 py-1.5 text-xs font-bold border-2 border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-all cursor-pointer">
+                Editar
+              </button>
+              <button data-id="${e.id}" data-action="eliminar"
+                class="px-4 py-1.5 text-xs font-bold border-2 border-red-400 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all cursor-pointer">
+                Eliminar
+              </button>
+            </div>
+          </td>
+        </tr>`).join('')}
+    </tbody>
+  </table>`;
+
+        // Event listeners después de inyectar el HTML
+        cont.querySelectorAll('button[data-action="editar"]').forEach(function(btn) {
+            btn.addEventListener('click', function() { abrirModalEvento(btn.getAttribute('data-id')); });
+        });
+        cont.querySelectorAll('button[data-action="eliminar"]').forEach(function(btn) {
+            btn.addEventListener('click', function() { eliminarEvento(btn.getAttribute('data-id')); });
+        });
+    }
+
+    function abrirModalEvento(id) {
+        _editandoId = id;
+        const modal = document.getElementById('modal-evento');
+        document.getElementById('modal-error').classList.add('hidden');
+
+        if (id) {
+            const ev = _eventos.find(e => e.id === id);
+            document.getElementById('modal-titulo').textContent  = 'Editar Evento';
+            document.getElementById('modal-btn-guardar').textContent = 'Guardar Cambios';
+            document.getElementById('ev-id').value       = ev.id;
+            document.getElementById('ev-id').disabled    = true;
+            document.getElementById('ev-nombre').value   = ev.nombre;
+            document.getElementById('ev-fecha').value    = ev.fecha;
+            document.getElementById('ev-lugar').value    = ev.lugar;
+            document.getElementById('ev-imagen').value   = ev.imagenUrl || '';
+        } else {
+            document.getElementById('modal-titulo').textContent  = 'Nuevo Evento';
+            document.getElementById('modal-btn-guardar').textContent = 'Crear Evento';
+            document.getElementById('ev-id').disabled    = false;
+            ['ev-id','ev-nombre','ev-fecha','ev-lugar','ev-imagen'].forEach(f =>
+                document.getElementById(f).value = '');
+        }
+        modal.classList.remove('hidden');
+    }
+
+    function cerrarModalEvento() {
+        document.getElementById('modal-evento').classList.add('hidden');
+    }
+
+    function guardarEvento() {
+        const id      = document.getElementById('ev-id').value.trim();
+        const nombre  = document.getElementById('ev-nombre').value.trim();
+        const fecha   = document.getElementById('ev-fecha').value.trim();
+        const lugar   = document.getElementById('ev-lugar').value.trim();
+        const imagen  = document.getElementById('ev-imagen').value.trim();
+
+        if (!id || !nombre || !fecha || !lugar) {
+            document.getElementById('modal-error').textContent = 'Completa los campos obligatorios.';
+            document.getElementById('modal-error').classList.remove('hidden');
+            return;
+        }
+
+        let res;
+        if (_editandoId) {
+            res = window.javaApp.adminEditarEvento(id, nombre, fecha, lugar, imagen);
+        } else {
+            res = window.javaApp.adminCrearEvento(id, nombre, fecha, lugar, imagen);
+        }
+
+        if (res === 'OK') {
+            cerrarModalEvento();
+            cargarEventos();
+            toast('✓', _editandoId ? 'Evento actualizado' : 'Evento creado');
+        } else {
+            document.getElementById('modal-error').textContent = res.replace('ERROR:','');
+            document.getElementById('modal-error').classList.remove('hidden');
+        }
+    }
+
+    var _eliminarId = null;
+
+    function eliminarEvento(id) {
+        const ev = _eventos.find(e => e.id === id);
+        _eliminarId = id;
+        document.getElementById('confirmar-nombre').textContent = ev ? ev.nombre : id;
+        document.getElementById('modal-confirmar').classList.remove('hidden');
+    }
+
+    function cerrarConfirmar() {
+        _eliminarId = null;
+        document.getElementById('modal-confirmar').classList.add('hidden');
+    }
+
+    function confirmarEliminar() {
+        if (!_eliminarId) return;
+        const res = window.javaApp.adminEliminarEvento(_eliminarId);
+        cerrarConfirmar();
+        if (res === 'OK') {
+            cargarEventos();
+            toast('🗑', 'Evento eliminado');
+        } else {
+            toast('✕', res.replace('ERROR:',''), true);
+        }
+    }
+
+    // ── Precios ───────────────────────────────────────────────
+    function guardarPrecio(zona) {
+        const val = parseFloat(document.getElementById('precio-' + zona).value);
+        if (!val || val <= 0) { toast('✕', 'El precio debe ser mayor a 0.', true); return; }
+        const res = window.javaApp.adminActualizarPrecio(zona, val);
+        if (res === 'OK') {
+            toast('✓', 'Precio ' + zona + ' actualizado a $' + val.toFixed(0));
+        } else {
+            toast('✕', res.replace('ERROR:',''), true);
+        }
+    }
+
+    // ── Reportes ──────────────────────────────────────────────
+    function cargarReportes() {
+        if (!window.javaApp) return;
+        const reportes = JSON.parse(window.javaApp.adminGetReportes());
+        const cont = document.getElementById('tabla-reportes');
+
+        if (!reportes.length) {
+            cont.innerHTML = '<p class="text-center text-on-surface-variant py-10">No hay reportes registrados aún.</p>';
+            return;
+        }
+
+        const catColor = { VIP:'text-purple-700 bg-purple-50', PREFERENCIAL:'text-blue-700 bg-blue-50', GENERAL:'text-green-700 bg-green-50' };
+
+        cont.innerHTML = `
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-surface-container-low border-b border-outline-variant">
+            <th class="text-left px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Fecha/Hora</th>
+            <th class="text-left px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Evento</th>
+            <th class="text-left px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Zona</th>
+            <th class="text-right px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Boletos</th>
+            <th class="text-right px-6 py-4 font-black text-xs uppercase tracking-widest text-on-surface-variant">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${reportes.map(r => {
+            const cat = (r.categoria || '').toUpperCase();
+            const cls = catColor[cat] || 'text-slate-700 bg-slate-100';
+            return `<tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+              <td class="px-6 py-4 text-on-surface-variant font-mono text-xs">${r.fechaHora || '—'}</td>
+              <td class="px-6 py-4 font-bold text-on-surface">${r.evento || '—'}</td>
+              <td class="px-6 py-4">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${cls}">${r.categoria}</span>
+              </td>
+              <td class="px-6 py-4 text-right font-bold">${r.cantidad}</td>
+              <td class="px-6 py-4 text-right font-black text-primary">$${parseFloat(r.total).toFixed(2)}</td>
+            </tr>`;
+        }).join('')}
+        </tbody>
+      </table>`;
+    }
+
+    // ── Sesión ───────────────────────────────────────────────
+    function cerrarSesion() {
+        if (window.javaApp) window.javaApp.cerrarSesion();
+    }
+
+    // ── Toast ────────────────────────────────────────────────
+    let _toastTimer = null;
+    function toast(icon, msg, error = false) {
+        const el  = document.getElementById('toast');
+        const box = el.firstElementChild;
+        document.getElementById('toast-icon').textContent = icon;
+        document.getElementById('toast-msg').textContent  = msg;
+        box.className = `flex items-center gap-3 px-6 py-4 rounded-2xl shadow-2xl font-bold text-sm text-white ${error ? 'bg-red-600' : 'bg-slate-900'}`;
+        el.classList.remove('hidden');
+        clearTimeout(_toastTimer);
+        _toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+</script>
+
+<!-- ══════ Modal Confirmar Eliminar ══════ -->
+<div id="modal-confirmar" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
+        <div class="bg-red-500 px-8 py-6">
+            <h3 class="text-white text-xl font-black">Eliminar evento</h3>
+            <p class="text-red-100 text-sm">Esta acción no se puede deshacer</p>
+        </div>
+        <div class="px-8 py-6">
+            <p class="text-slate-700 font-medium mb-6">¿Eliminar <span id="confirmar-nombre" class="font-black"></span>?</p>
+            <div class="flex gap-3">
+                <button onclick="cerrarConfirmar()"
+                        class="flex-1 py-3 border-2 border-slate-200 text-slate-500 rounded-full font-bold cursor-pointer text-sm">
+                    Cancelar
+                </button>
+                <button onclick="confirmarEliminar()"
+                        class="flex-1 py-3 bg-red-500 text-white rounded-full font-bold shadow cursor-pointer text-sm">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

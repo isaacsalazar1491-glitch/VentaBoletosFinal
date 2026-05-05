@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <title>Admin — Tickethamster</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .grad { background: #0f172a; }
+        .btn-grad { background: #005bbf; }
+    </style>
+</head>
+<body class="grad min-h-screen flex items-center justify-center p-4">
+
+<div class="relative z-10 w-full max-w-sm">
+
+    <!-- Icono -->
+    <div class="flex flex-col items-center mb-8">
+        <div>
+            <div class="w-16 h-16 btn-grad rounded-2xl flex items-center justify-center shadow-xl">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">
+                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    <circle cx="12" cy="16" r="1" fill="white"/>
+                </svg>
+            </div>
+        </div>
+        <p class="text-white text-2xl font-black mt-5 tracking-tight">Panel Administrador</p>
+        <p class="text-slate-400 text-sm mt-1">Acceso restringido</p>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <div class="btn-grad px-7 py-5">
+            <p class="text-white font-black text-lg">Iniciar sesión</p>
+            <p class="text-blue-100 text-xs mt-0.5">Solo personal autorizado</p>
+        </div>
+
+        <div class="px-7 py-6 space-y-4">
+
+            <div>
+                <label class="text-xs font-bold uppercase tracking-widest text-slate-500 block mb-1.5">Usuario</label>
+                <input id="inp-user" type="text" placeholder="admin"
+                       class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 bg-slate-50 font-semibold text-sm outline-none"
+                       onkeydown="if(event.key==='Enter') document.getElementById('inp-pass').focus()"/>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold uppercase tracking-widest text-slate-500 block mb-1.5">Contraseña</label>
+                <div class="relative">
+                    <input id="inp-pass" type="password" placeholder="••••••••"
+                           class="w-full px-4 py-3 pr-12 rounded-xl border-2 border-slate-200 focus:border-blue-500 bg-slate-50 font-semibold text-sm outline-none"
+                           onkeydown="if(event.key==='Enter') hacerLogin()"/>
+                    <button onclick="togglePass()" tabindex="-1"
+                            class="absolute inset-y-0 right-3 px-2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Error -->
+            <div id="error-box" class="hidden bg-red-50 border border-red-200 rounded-xl px-4 py-3 flex gap-2 items-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" class="w-4 h-4 mt-0.5 flex-shrink-0">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span id="error-msg" class="text-red-700 text-sm font-medium"></span>
+            </div>
+
+            <!-- Botón -->
+            <button id="btn-login" onclick="hacerLogin()"
+                    class="w-full btn-grad text-white font-black py-3.5 rounded-full shadow-lg cursor-pointer flex items-center justify-center gap-2 text-sm">
+                <span id="btn-txt">Entrar al panel</span>
+                <svg id="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="w-4 h-4">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+                <svg id="btn-spin" class="hidden animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,.3)" stroke-width="3"/>
+                    <path d="M12 2a10 10 0 0 1 10 10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </button>
+
+        </div>
+    </div>
+
+    <p class="text-center text-slate-600 text-xs mt-6 opacity-50">© 2025 Tickethamster</p>
+</div>
+
+<script>
+    function inicializar() { document.getElementById('inp-user').focus(); }
+
+    function hacerLogin() {
+        const user = document.getElementById('inp-user').value.trim();
+        const pass = document.getElementById('inp-pass').value;
+        if (!user || !pass) { mostrarError('Completa todos los campos.'); return; }
+
+        setCargando(true);
+        document.getElementById('error-box').classList.add('hidden');
+
+        if (!window.javaApp) { mostrarError('Sin conexión con el servidor.'); setCargando(false); return; }
+
+        const res = window.javaApp.login(user, pass);
+        if (res === 'OK') {
+            window.javaApp.navegarAAdmin();
+        } else {
+            mostrarError(res.replace('ERROR:', ''));
+            setCargando(false);
+        }
+    }
+
+    function mostrarError(msg) {
+        document.getElementById('error-msg').textContent = msg;
+        document.getElementById('error-box').classList.remove('hidden');
+    }
+
+    function setCargando(on) {
+        document.getElementById('btn-txt').textContent = on ? 'Verificando…' : 'Entrar al panel';
+        document.getElementById('btn-arrow').classList.toggle('hidden', on);
+        document.getElementById('btn-spin').classList.toggle('hidden', !on);
+        document.getElementById('btn-login').disabled = on;
+    }
+
+    function togglePass() {
+        const i = document.getElementById('inp-pass');
+        i.type = i.type === 'password' ? 'text' : 'password';
+    }
+</script>
+</body>
+</html>
