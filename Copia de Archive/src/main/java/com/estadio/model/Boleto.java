@@ -2,56 +2,78 @@ package com.estadio.model;
 
 import java.util.UUID;
 
-/**
- * Representa un boleto de estadio.
- *
- * MEJORAS:
- * - Validación en constructor: garantiza que el objeto nunca exista en estado inválido.
- * - disponible = false por defecto: los boletos se crean AL MOMENTO de vender,
- *   por lo que nacen ya vendidos. Esto refleja la realidad del negocio.
- */
-public class Boleto {
+public class Boleto 
+{
+    private final String idBoleto; 
+    private Categoria categoria; // Usamos el Enum para mantener la consistencia
+    private double precio;
+    private String numAsiento;
+    private String estado;
 
-    private final String   id;
-    private final Categoria categoria;
-    private final double   precio;
-    private final String   numeroAsiento;
-    private boolean        disponible;
-
-    /**
-     * @param categoria Categoría del boleto. No puede ser null.
-     * @param precio    Precio del boleto. Debe ser mayor a 0.
-     * @param fila      Fila del asiento (0-based).
-     * @param columna   Columna del asiento (0-based).
-     */
-    public Boleto(Categoria categoria, double precio, int fila, int columna) {
-        if (categoria == null) {
+    public Boleto(Categoria categoria, double precio, String numAsiento) 
+    {
+        if (categoria == null) 
+        {
             throw new IllegalArgumentException("La categoría no puede ser null.");
         }
-        if (precio <= 0) {
-            throw new IllegalArgumentException("El precio debe ser mayor a 0. Recibido: " + precio);
+        if (precio <= 0) 
+        {
+            throw new IllegalArgumentException("El precio debe ser mayor a 0.");
         }
-        this.id           = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        this.categoria    = categoria;
-        this.precio       = precio;
-        this.numeroAsiento = (char) ('A' + fila) + String.valueOf(columna + 1);        // Los boletos nacen vendidos: se crean únicamente en el momento de la compra.
-        this.disponible   = false;
+        
+        this.idBoleto = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        this.categoria = categoria;
+        this.precio = precio;
+        this.numAsiento = numAsiento;
+        this.estado = "Vendido"; 
     }
 
-    // ── Getters ──────────────────────────────────────────────
-    public String    getId()            { return id; }
-    public Categoria getCategoria()     { return categoria; }
-    public double    getPrecio()        { return precio; }
-    public String    getNumeroAsiento() { return numeroAsiento; }
-    public boolean   isDisponible()     { return disponible; }
-
-    /** Marca el boleto como vendido (estado semántico claro). */
-    public void marcarComoVendido()     { this.disponible = false; }
+    // --- Getters y Setters ---
+    public String getIdBoleto() 
+    { 
+        return idBoleto; 
+    }
+    
+    public Categoria getCategoria() 
+    { 
+        return categoria; 
+    }
+    public void setCategoria(Categoria categoria) 
+    { 
+        this.categoria = categoria; 
+    }
+    
+    public double getPrecio() 
+    { 
+        return precio; 
+    }
+    public void setPrecio(double precio) 
+    { 
+        this.precio = precio; 
+    }
+    
+    public String getNumAsiento() 
+    { 
+        return numAsiento; 
+    }
+    public void setNumAsiento(String numAsiento) 
+    { 
+        this.numAsiento = numAsiento; 
+    }
+    
+    public String getEstado() 
+    { 
+        return estado; 
+    }
+    public void setEstado(String estado) 
+    { 
+        this.estado = estado; 
+    }
 
     @Override
-    public String toString() {
+    public String toString() 
+    {
         return String.format("[%s] %s | Asiento: %s | $%.2f | %s",
-                id, categoria, numeroAsiento, precio,
-                disponible ? "Disponible" : "Vendido");
+                idBoleto, categoria.name(), numAsiento, precio, estado);
     }
 }

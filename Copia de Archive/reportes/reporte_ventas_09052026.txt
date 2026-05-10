@@ -1,0 +1,132 @@
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 22:59:38
+Categoría       : Vip
+Boletos vendidos: 1
+Total generado  : $500.00
+
+Detalle de asientos vendidos:
+  - ID: E120E546 | Asiento: A1 | Precio: $500.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 22:59:38
+Categoría       : General
+Boletos vendidos: 1
+Total generado  : $100.00
+
+Detalle de asientos vendidos:
+  - ID: 87470F63 | Asiento: F1 | Precio: $100.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 22:59:38
+Categoría       : Preferencial
+Boletos vendidos: 1
+Total generado  : $250.00
+
+Detalle de asientos vendidos:
+  - ID: 1048EB31 | Asiento: D1 | Precio: $250.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 23:03:47
+Categoría       : Preferencial
+Boletos vendidos: 1
+Total generado  : $250.00
+
+Detalle de asientos vendidos:
+  - ID: 9909D8D4 | Asiento: E9 | Precio: $250.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 23:25:54
+Categoría       : Vip
+Boletos vendidos: 1
+Total generado  : $500.00
+
+Detalle de asientos vendidos:
+  - ID: EE192792 | Asiento: A1 | Precio: $500.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 23:31:11
+Categoría       : Vip
+Boletos vendidos: 1
+Total generado  : $500.00
+
+Detalle de asientos vendidos:
+  - ID: 34A4A940 | Asiento: A9 | Precio: $500.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 23:32:17
+Categoría       : Preferencial
+Boletos vendidos: 1
+Total generado  : $250.00
+
+Detalle de asientos vendidos:
+  - ID: 52F292B2 | Asiento: E1 | Precio: $250.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 23:32:17
+Categoría       : Vip
+Boletos vendidos: 1
+Total generado  : $500.00
+
+Detalle de asientos vendidos:
+  - ID: CA41343F | Asiento: A1 | Precio: $500.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 23:32:17
+Categoría       : General
+Boletos vendidos: 1
+Total generado  : $100.00
+
+Detalle de asientos vendidos:
+  - ID: E0EB7803 | Asiento: H1 | Precio: $100.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 23:33:52
+Categoría       : Vip
+Boletos vendidos: 1
+Total generado  : $500.00
+
+Detalle de asientos vendidos:
+  - ID: 4C891A72 | Asiento: A2 | Precio: $500.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 09/05/2026 23:38:51
+Categoría       : Vip
+Boletos vendidos: 1
+Total generado  : $9999999.00
+
+Detalle de asientos vendidos:
+  - ID: E989E5F2 | Asiento: A3 | Precio: $9999999.00
+==================================================
+

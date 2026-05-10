@@ -1,0 +1,67 @@
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 10/05/2026 00:30:41
+Categoría       : Vip
+Boletos vendidos: 2
+Total generado  : $19999998.00
+
+Detalle de asientos vendidos:
+  - ID: 86FA8B5B | Asiento: B10 | Precio: $9999999.00
+  - ID: A96FD1BB | Asiento: B9 | Precio: $9999999.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 10/05/2026 00:38:50
+Categoría       : General
+Boletos vendidos: 1
+Total generado  : $100.00
+
+Detalle de asientos vendidos:
+  - ID: 9EA90CBE | Asiento: F10 | Precio: $100.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 10/05/2026 00:40:03
+Categoría       : General
+Boletos vendidos: 1
+Total generado  : $100.00
+
+Detalle de asientos vendidos:
+  - ID: F29632CF | Asiento: F9 | Precio: $100.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 10/05/2026 00:48:26
+Categoría       : General
+Boletos vendidos: 1
+Total generado  : $100.00
+
+Detalle de asientos vendidos:
+  - ID: 9E29C619 | Asiento: G10 | Precio: $100.00
+==================================================
+
+==================================================
+        REPORTE DE VENTA - ESTADIO
+==================================================
+Fecha y hora    : 10/05/2026 01:18:03
+Categoría       : General
+Boletos vendidos: 7
+Total generado  : $700.00
+
+Detalle de asientos vendidos:
+  - ID: 5213D77E | Asiento: F8 | Precio: $100.00
+  - ID: 1CE58465 | Asiento: F7 | Precio: $100.00
+  - ID: EE07F6AD | Asiento: F6 | Precio: $100.00
+  - ID: 66E7C10F | Asiento: G6 | Precio: $100.00
+  - ID: 10890649 | Asiento: G7 | Precio: $100.00
+  - ID: AFF2F4E3 | Asiento: G8 | Precio: $100.00
+  - ID: ADF1403A | Asiento: G9 | Precio: $100.00
+==================================================
+

@@ -51,8 +51,8 @@ public class ReporteVenta {
         sb.append("\nDetalle de asientos vendidos:\n");
 
         for (Boleto b : boletosVendidos) {
-            sb.append("  - ID: ").append(b.getId())
-              .append(" | Asiento: ").append(b.getNumeroAsiento())
+            sb.append("  - ID: ").append(b.getIdBoleto())
+              .append(" | Asiento: ").append(b.getNumAsiento())
               .append(" | Precio: $").append(String.format("%.2f", b.getPrecio())).append("\n");
         }
 

@@ -8,53 +8,37 @@ import com.estadio.service.GestorAsientos;
 import com.estadio.service.GestorBoletos;
 import com.estadio.service.GestorEventos;
 import com.estadio.service.GestorReportes;
+import com.estadio.service.ServicioEmail; // ✅ 1. Import nuevo
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Puente JS ↔ Java.
- * El mapa de asientos ahora muestra zonas mixtas en una sola vista.
- * La selección puede combinar VIP, PREFERENCIAL y GENERAL en una compra.
- */
 public class JavaBridge {
 
-    // Zona de cada fila: filas 0-1 = VIP, 2-4 = PREFERENCIAL, 5-9 = GENERAL
-    private static final Categoria[] ZONA_POR_FILA = {
-            Categoria.VIP,          // fila 0 (A)
-            Categoria.VIP,          // fila 1 (B)
-            Categoria.PREFERENCIAL, // fila 2 (C)
-            Categoria.PREFERENCIAL, // fila 3 (D)
-            Categoria.PREFERENCIAL, // fila 4 (E)
-            Categoria.GENERAL,      // fila 5 (F)
-            Categoria.GENERAL,      // fila 6 (G)
-            Categoria.GENERAL,      // fila 7 (H)
-            Categoria.GENERAL,      // fila 8 (I)
-            Categoria.GENERAL,      // fila 9 (J)
-    };
-
-    private final WebEngine      engine;
-    private final GestorBoletos  gestorBoletos;
+    private final WebEngine engine;
+    private final GestorBoletos gestorBoletos;
     private final GestorAsientos gestorAsientos;
     private final GestorReportes gestorReportes;
-    private final GestorEventos  gestorEventos;
+    private final GestorEventos gestorEventos;
     private final UsuarioRepository usuarioRepo;
+    private final ServicioEmail servicioEmail = new ServicioEmail(); // ✅ 2. Campo nuevo
 
     private Evento eventoActual = null;
 
     public JavaBridge(WebEngine engine, GestorBoletos gestorBoletos,
                       GestorAsientos gestorAsientos, GestorReportes gestorReportes,
                       GestorEventos gestorEventos, UsuarioRepository usuarioRepo) {
-        this.engine         = engine;
-        this.gestorBoletos  = gestorBoletos;
+        this.engine = engine;
+        this.gestorBoletos = gestorBoletos;
         this.gestorAsientos = gestorAsientos;
         this.gestorReportes = gestorReportes;
-        this.gestorEventos  = gestorEventos;
-        this.usuarioRepo    = usuarioRepo;
+        this.gestorEventos = gestorEventos;
+        this.usuarioRepo = usuarioRepo;
     }
 
     // ── home.html ────────────────────────────────────────────
@@ -63,23 +47,14 @@ public class JavaBridge {
         return usuarioRepo.getEventosJson();
     }
 
-    /**
-     * Devuelve los precios actuales de las 3 categorias como JSON.
-     * Usado por home.html para mostrar precios reales al usuario.
-     * Lee siempre desde la DB para reflejar cambios del admin sin reiniciar.
-     */
     public String getPrecios() {
         java.util.Map<String, Double> p = usuarioRepo.getPreciosDB();
-        double vip  = p.getOrDefault("VIP",         gestorBoletos.getPrecio(com.estadio.model.Categoria.VIP));
-        double pref = p.getOrDefault("PREFERENCIAL", gestorBoletos.getPrecio(com.estadio.model.Categoria.PREFERENCIAL));
-        double gral = p.getOrDefault("GENERAL",      gestorBoletos.getPrecio(com.estadio.model.Categoria.GENERAL));
+        double vip  = p.getOrDefault("VIP",          gestorBoletos.getPrecio(Categoria.VIP));
+        double pref = p.getOrDefault("PREFERENCIAL",  gestorBoletos.getPrecio(Categoria.PREFERENCIAL));
+        double gral = p.getOrDefault("GENERAL",       gestorBoletos.getPrecio(Categoria.GENERAL));
         return String.format("{\"VIP\":%.2f,\"PREFERENCIAL\":%.2f,\"GENERAL\":%.2f}", vip, pref, gral);
     }
 
-    /**
-     * Navega a seleccion.html cargando el evento siempre desde la DB,
-     * garantizando que los cambios del admin se reflejen de inmediato.
-     */
     public void navegarASeleccion(String eventoId) {
         eventoActual = gestorEventos.getEvento(eventoId);
         Platform.runLater(() ->
@@ -93,7 +68,6 @@ public class JavaBridge {
 
     // ── seleccion.html ───────────────────────────────────────
 
-    /** Info básica del evento para la cabecera */
     public String getInfoEvento() {
         if (eventoActual == null) return "{}";
         return String.format(
@@ -104,11 +78,6 @@ public class JavaBridge {
                 esc(eventoActual.getImagenUrl()));
     }
 
-    /**
-     * Devuelve el estado de TODAS las matrices del evento en un solo JSON.
-     * El JS determina la zona de cada fila por su índice.
-     * Formato: { "VIP": [[...]], "PREFERENCIAL": [[...]], "GENERAL": [[...]] }
-     */
     public String getAsientosEvento() {
         if (eventoActual == null) return "{}";
         StringBuilder sb = new StringBuilder("{");
@@ -116,7 +85,9 @@ public class JavaBridge {
         for (int ci = 0; ci < cats.length; ci++) {
             if (ci > 0) sb.append(",");
             sb.append("\"").append(cats[ci].name()).append("\":[");
-            boolean[][] m = gestorAsientos.getMatrizAsientos(eventoActual.getId(), cats[ci]);
+
+            boolean[][] m = gestorAsientos.getCuadricula(eventoActual.getId(), cats[ci]);
+
             for (int i = 0; i < GestorAsientos.FILAS; i++) {
                 if (i > 0) sb.append(",");
                 sb.append("[");
@@ -131,10 +102,6 @@ public class JavaBridge {
         return sb.append("}").toString();
     }
 
-    /**
-     * Precios y disponibles de las 3 categorías para el resumen lateral.
-     * Lee precios desde la DB para reflejar cambios del admin sin reiniciar.
-     */
     public String getInfoCategorias() {
         if (eventoActual == null) return "[]";
         java.util.Map<String, Double> preciosDB = usuarioRepo.getPreciosDB();
@@ -144,22 +111,19 @@ public class JavaBridge {
             if (i > 0) sb.append(",");
             Categoria cat = cats[i];
             double precio = preciosDB.getOrDefault(cat.name(), gestorBoletos.getPrecio(cat));
+            int disponibles = gestorAsientos.contarDisponibles(eventoActual.getId(), cat);
             sb.append(String.format(
                     "{\"id\":\"%s\",\"nombre\":\"%s\",\"precio\":%.2f,\"disponibles\":%d}",
-                    cat.name(), cat.toString(),
-                    precio,
-                    gestorAsientos.contarDisponibles(eventoActual.getId(), cat)));
+                    cat.name(), cat.toString(), precio, disponibles));
         }
         return sb.append("]").toString();
     }
 
-    /**
-     * Procesa compra MIXTA. Cada asiento lleva su categoría:
-     * formato: "fila,col,CATEGORIA;fila,col,CATEGORIA;..."
-     * Agrupa por categoría y llama registrarVentaEnBloque para cada grupo.
-     */
-    public void confirmarCompraMixta(String asientosStr) {
+    // ✅ 3. Firma actualizada: ahora recibe también el correo del comprador
+    public void confirmarCompraMixta(String asientosStr, String email) {
+        System.out.println("DEBUG: Recibiendo compra -> " + asientosStr + " | email: " + email);
         if (eventoActual == null) return;
+
         Platform.runLater(() -> {
             try {
                 if (asientosStr == null || asientosStr.isBlank()) {
@@ -167,7 +131,6 @@ public class JavaBridge {
                     return;
                 }
 
-                // Agrupar asientos por categoría
                 Map<Categoria, List<int[]>> grupos = new HashMap<>();
                 for (Categoria cat : Categoria.values()) grupos.put(cat, new ArrayList<>());
 
@@ -179,28 +142,40 @@ public class JavaBridge {
                     grupos.get(cat).add(new int[]{f, c});
                 }
 
-                // Registrar ventas por categoría y acumular boletos
                 List<Boleto> todosComprados = new ArrayList<>();
                 for (Map.Entry<Categoria, List<int[]>> entry : grupos.entrySet()) {
                     if (entry.getValue().isEmpty()) continue;
+
                     List<Boleto> grupo = gestorBoletos.registrarVentaEnBloque(
                             eventoActual.getId(), entry.getKey(), entry.getValue());
+
                     todosComprados.addAll(grupo);
+
                     gestorReportes.generarYGuardarReporte(entry.getKey(), grupo, eventoActual.getId());
                 }
 
                 double total = todosComprados.stream().mapToDouble(Boleto::getPrecio).sum();
+
+                // ✅ Enviar ticket por correo en hilo separado para no bloquear la UI
+                final Evento eventoParaEmail = eventoActual;
+                final List<Boleto> boletosParaEmail = new ArrayList<>(todosComprados);
+                new Thread(() ->
+                    servicioEmail.enviarTicket(email, eventoParaEmail, boletosParaEmail, total)
+                ).start();
+
                 engine.executeScript("mostrarExito(" + todosComprados.size() + "," + total + ")");
 
             } catch (IllegalStateException | IllegalArgumentException e) {
                 engine.executeScript("mostrarError('" + esc(e.getMessage()) + "')");
+            } catch (IOException e) {
+                engine.executeScript("mostrarError('Error al guardar reporte en disco.')");
             } catch (Exception e) {
-                engine.executeScript("mostrarError('Error: " + e.getClass().getSimpleName() + "')");
+                engine.executeScript("mostrarError('Error crítico: " + e.getClass().getSimpleName() + "')");
             }
         });
     }
 
     private String esc(String s) {
-        return s == null ? "" : s.replace("\\","\\\\").replace("\"","\\\"").replace("'","\\'");
+        return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"").replace("'", "\\'");
     }
 }

@@ -11,25 +11,30 @@ import java.util.List;
  * eliminando la caché hardcodeada que causaba inconsistencias
  * cuando el admin creaba, editaba o eliminaba eventos.
  */
-public class GestorEventos {
+public class GestorEventos 
+{
 
     private final UsuarioRepository repo;
 
-    public GestorEventos(UsuarioRepository repo) {
+    public GestorEventos(UsuarioRepository repo) 
+    {
         this.repo = repo;
     }
 
-    public Evento getEvento(String id) {
+    public Evento getEvento(String id) 
+    {
         Evento e = repo.getEventoPorId(id);
         if (e == null) throw new IllegalArgumentException("Evento no encontrado: " + id);
         return e;
     }
 
-    public List<Evento> getTodos() {
+    public List<Evento> getTodos() 
+    {
         return repo.getAllEventos();
     }
 
-    public String getTodosComoJson() {
+    public String getTodosComoJson() 
+    {
         return repo.getEventosJson();
     }
 }
